@@ -1,0 +1,33 @@
+{
+  "project": "时间黑客EP01",
+  "created_at": "2026-04-07T12:14:00.263513+00:00",
+  "github_repo": "ykzhujiang/时间黑客EP01",
+  "config": {
+    "theme": "程序员陈默在创业路演中被合伙人赵启明陷害，公司被偷走。意外死亡后觉醒'时间debug'能力——可在24小时内设断点回溯重新执行，但每次回溯消耗记忆碎片。必须在有限回溯次数内找出幕后黑手夺回公司。前台实习生林小鱼能察觉时间异常，成为唯一盟友。最终发现另一个人也在操控时间。程序员黑色幽默+悬疑推理+逆袭爽感。",
+    "genre": "thriller",
+    "style": "realistic",
+    "duration": 120,
+    "characters": 4,
+    "setting": "中国·当代·深圳科技创业",
+    "appearance": "east-asian"
+  },
+  "status": "step1b_done",
+  "steps": {
+    "step1b": {
+      "status": "done",
+      "started_at": "2026-04-07T12:24:27.976405+00:00",
+      "completed_at": "2026-04-07T12:26:53.313817+00:00",
+      "output": "storyboard.md",
+      "segment_count": 10
+    },
+    "step3": {
+      "status": "not_started"
+    },
+    "step4": {
+      "status": "not_started"
+    },
+    "step6": {
+      "status": "not_started"
+    }
+  }
+}

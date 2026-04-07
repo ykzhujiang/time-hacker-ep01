@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时间黑客EP01</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --card-bg: #161b22;
+  --card-border: #30363d;
+  --text: #e6edf3;
+  --text-secondary: #8b949e;
+  --accent: #58a6ff;
+  --dialogue-bg: rgba(88,166,255,0.08);
+  --dialogue-color: #79c0ff;
+  --part-num-color: #f0883e;
+  --camera-bg: rgba(139,148,158,0.08);
+  --header-gradient: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px;
+}
+/* Header */
+.page-header {
+  background: var(--header-gradient);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, #58a6ff, #bc8cff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.meta-tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgba(88,166,255,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(88,166,255,0.2);
+}
+/* Collapsible sections */
+details {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  background: var(--card-bg);
+}
+details summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  user-select: none;
+}
+details summary:hover { color: var(--text); }
+details[open] summary { border-bottom: 1px solid var(--card-border); }
+.section-body {
+  padding: 12px 16px;
+}
+/* Character items */
+.char-item {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  font-size: 14px;
+}
+.char-item:last-child { border-bottom: none; }
+.char-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.char-desc {
+  display: block;
+  margin-top: 4px;
+  margin-left: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+/* Scene items */
+.scene-item {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  font-size: 14px;
+}
+.scene-item:last-child { border-bottom: none; }
+.scene-desc {
+  display: block;
+  margin-top: 4px;
+  margin-left: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+/* Segment card */
+.segment-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.segment-card:hover {
+  border-color: rgba(88,166,255,0.4);
+}
+.segment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 8px;
+}
+.segment-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.segment-dur {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(240,136,62,0.12);
+  color: var(--part-num-color);
+}
+.segment-meta {
+  padding: 0 16px 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+/* Physical state inside segment */
+.segment-card .physical-state {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  border-top: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  background: rgba(139,148,158,0.03);
+}
+.segment-card .physical-state summary {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ps-item {
+  padding: 4px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+/* Parts */
+.parts-container {
+  padding: 10px 16px 6px;
+}
+.part-line {
+  padding: 8px 0;
+  font-size: 15px;
+  line-height: 1.8;
+  border-bottom: 1px solid rgba(48,54,61,0.3);
+}
+.part-line:last-child { border-bottom: none; }
+.part-num {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--part-num-color);
+  background: rgba(240,136,62,0.1);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.char-tag {
+  font-weight: 600;
+}
+.dialogue {
+  color: var(--dialogue-color);
+  background: var(--dialogue-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-style: italic;
+}
+/* Camera */
+.camera-line {
+  padding: 8px 16px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--camera-bg);
+  border-top: 1px solid var(--card-border);
+}
+/* Stats */
+.stats-bar {
+  text-align: center;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.stats-bar span {
+  margin: 0 8px;
+}
+/* Mobile tweaks */
+@media (max-width: 480px) {
+  .container { padding: 10px; }
+  .page-header { padding: 18px 14px; }
+  .page-header h1 { font-size: 19px; }
+  .part-line { font-size: 14px; }
+  .segment-header { padding: 10px 12px 6px; }
+  .parts-container { padding: 8px 12px 4px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="page-header">
+  <h1>时间黑客EP01</h1>
+  <div class="meta-tags">
+    <span class="meta-tag">🎬 realistic</span>
+    <span class="meta-tag">🌍 中国·当代·深圳科技创业</span>
+    <span class="meta-tag">🎨 cinematic noir, dark moody lighting, hig...</span>
+    <span class="meta-tag">📊 10 segments</span>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <span>👤 4 角色</span>
+  <span>🏞️ 4 场景</span>
+  <span>🎬 10 分镜</span>
+</div>
+
+<details>
+  <summary>👤 角色设定 (4)</summary>
+  <div class="section-body"><div class="char-item"><span class="char-dot" style="background:#e74c3c"></span><strong>[陈默]</strong><span class="char-desc">28岁男性，身高175cm偏瘦体型，苍白肤色，瓜子脸深邃眼黑眼圈，黑色凌乱短碎发，穿着黑客帝国风格旧连帽卫衣和破洞牛仔裤。</span></div>
+<div class="char-item"><span class="char-dot" style="background:#3498db"></span><strong>[赵启明]</strong><span class="char-desc">30岁男性，身高180cm匀称体型，白皙肤色，方脸高鼻梁细长眼，黑色油头大背头，穿着定制修身深蓝西装配亮红色领带，戴金丝眼镜。</span></div>
+<div class="char-item"><span class="char-dot" style="background:#2ecc71"></span><strong>[林小鱼]</strong><span class="char-desc">22岁女性，身高160cm娇小体型，白皙肤色，圆脸大眼塌鼻梁，黑色齐肩短发配空气刘海，穿着格子衬衫和深色牛仔背带裤，戴黑框眼镜。</span></div>
+<div class="char-item"><span class="char-dot" style="background:#f39c12"></span><strong>[李霆]</strong><span class="char-desc">35岁男性，身高182cm壮硕体型，小麦色肤色，棱角分明鹰钩鼻剑眉，黑色大背头两侧剃短，穿着黑色高领粗线毛衣和昂贵深灰羊绒风衣。</span></div>
+</div>
+</details>
+
+<details>
+  <summary>🏞️ 场景描述 (4)</summary>
+  <div class="section-body"><div class="scene-item"><strong>[路演后台-夜]</strong><span class="scene-desc">深圳CBD大厦高层走廊，落地窗外霓虹闪烁，光线昏暗，地面散落着路演海报和破碎的香槟酒杯，充满压抑感的高对比度冷蓝色调。</span></div>
+<div class="scene-item"><strong>[工位区-深夜]</strong><span class="scene-desc">凌乱的程序员办公区，桌面上堆满红牛罐头和杂乱线缆，满屏幕代码的电脑闪烁，顶灯忽明忽暗，阴郁幽微的赛博绿色调。</span></div>
+<div class="scene-item"><strong>[服务器机房-暗]</strong><span class="scene-desc">狭窄幽暗的数据中心机房，一排排黑色机柜闪烁着密集的红蓝指示灯，冷气烟雾弥漫，充满科技感与压抑感的高对比度光影。</span></div>
+<div class="scene-item"><strong>[顶层办公室-夜]</strong><span class="scene-desc">奢华的总裁办公室，巨大的红木办公桌，背后是深圳平安金融中心璀璨夜景，暖黄色台灯与冷蓝色霓虹交织的赛博朋克感光影。</span></div>
+</div>
+</details>
+
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 1</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [路演后台-夜] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#3498db">[赵启明]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: 画面左侧，身体后倾，双手抓紧窗框，面向右侧</div><div class="ps-item">**<span class="char-tag" style="color:#3498db">[赵启明]</span>**: 画面右侧，站立前倾，右手向前伸出，面向左侧</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧退至窗边，双手紧抓窗框，惊恐盯向右侧。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#3498db">[赵启明]</span>在右侧右手狠推对方胸口，嘴角勾起轻蔑冷笑。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#3498db">[赵启明]</span>说：<span class="dialogue">“代码归我了，带着天真去死吧。”</span></div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧失去平衡向后翻出窗外，双眼猛然睁大。</div>
+
+  </div>
+  <div class="camera-line">🎥 中景，平视角度，固定机位，正常速度。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 2</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [工位区-深夜] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#2ecc71">[林小鱼]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: 画面左侧，趴在桌面上半身抬起，双手撑桌，低头看桌面</div><div class="ps-item">**<span class="char-tag" style="color:#2ecc71">[林小鱼]</span>**: 画面右侧，站立身体前倾，双手抱文件，面向左侧</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧趴在桌上惊醒，双手猛撑桌面，大口喘息。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>在右侧抱着文件，探头看向左侧，眼神满是担忧。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧低头死盯手机屏幕，额头冷汗直冒，瞳孔震颤。</div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>说：<span class="dialogue">“老大，你刚从这把椅子上摔下来过。”</span></div>
+
+  </div>
+  <div class="camera-line">🎥 近景，轻微仰拍，手持摄影微晃。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 3</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [工位区-深夜] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#2ecc71">[林小鱼]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: [Maintains state] 画面左侧，坐在椅子上，右手按太阳穴，面向右侧</div><div class="ps-item">**<span class="char-tag" style="color:#2ecc71">[林小鱼]</span>**: [Maintains state] 画面右侧，站立身体后倾，双手抱紧文件，面向左侧</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧转头紧盯右侧，右手用力揉按剧痛的太阳穴。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>说：<span class="dialogue">“我第几次重生了？记忆正快速消失。”</span></div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>在右侧身体后倾，双手抱紧文件，紧咬着下唇。</div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>低声说：<span class="dialogue">“库被锁了，而且你流鼻血了。”</span></div>
+
+  </div>
+  <div class="camera-line">🎥 特写，平视角度，缓慢推镜头。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 4</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [工位区-深夜] → [服务器机房-暗] (Transition: [陈默]猛拽起[林小鱼]的手腕冲出办公区跑入机房) &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#2ecc71">[林小鱼]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: 画面左侧，弓步奔跑姿态，右手向后拉扯，面向右侧前方</div><div class="ps-item">**<span class="char-tag" style="color:#2ecc71">[林小鱼]</span>**: 画面右侧，踉跄奔跑姿态，左手被拉拽，面向左侧后方</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧咬牙切齿，右手攥住女孩手腕狂奔。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>说：<span class="dialogue">“必须找后门，有人在篡改时间戳！”</span></div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>在右侧踉跄跟进，转头惊恐看向身后暗走廊。</div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>急促地说：<span class="dialogue">“有人刚强行关停了主服务器！”</span></div>
+
+  </div>
+  <div class="camera-line">🎥 全景，跟随拍摄，正常速度。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 5</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [服务器机房-暗] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#2ecc71">[林小鱼]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: 画面左侧，站立微躬，双手放在键盘上，面向右侧屏幕</div><div class="ps-item">**<span class="char-tag" style="color:#2ecc71">[林小鱼]</span>**: 画面右侧，站立侧身，右手举手机，面向左侧屏幕</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧双手在键盘疯狂敲击，脸色惨白如纸。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>在右侧举手机照明，紧张盯向屏幕滚动的代码。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>擦鼻血说：<span class="dialogue">“赵启明是傀儡，真买家早埋伏好了。”</span></div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#2ecc71">[林小鱼]</span>指屏幕惊呼：<span class="dialogue">“IP地址在顶层办公室！”</span></div>
+
+  </div>
+  <div class="camera-line">🎥 近景，过肩镜头，固定机位。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 6</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [服务器机房-暗] → [顶层办公室-夜] (Transition: [陈默]一脚踹开机房门大步冲向电梯直达顶层办公室) &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: 画面中央，跨步站立姿态，右脚向前踢出，面向前方</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在中央满脸怒意，右脚猛力踹开厚重的安全大门。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在中央大步跨出机房，右手紧握存有代码的U盘。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>的内心独白，低声说：<span class="dialogue">“最后一次回溯，终结死循环。”</span></div>
+
+  </div>
+  <div class="camera-line">🎥 中景，低角度仰拍，跟随拍摄，正常速度。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 7</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [顶层办公室-夜] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#f39c12">[李霆]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: 画面左侧，站立前倾，双手撑在桌面上，面向右侧</div><div class="ps-item">**<span class="char-tag" style="color:#f39c12">[李霆]</span>**: 画面右侧，坐在老板椅上，右手端酒杯，面向左侧</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#f39c12">[李霆]</span>在右侧坐在红木桌后，右手端威士忌，神情傲慢。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧双手重拍在桌上，死死盯向眼前的投资人。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#f39c12">[李霆]</span>冷笑着说：<span class="dialogue">“陈总，你已是第五次踹开这扇门了。”</span></div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧瞳孔骤缩，下颌紧绷，右手不自觉颤抖一下。</div>
+
+  </div>
+  <div class="camera-line">🎥 中景，正反打，平视角度，固定机位。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 8</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [顶层办公室-夜] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#f39c12">[李霆]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: 画面左侧，站立后退姿态，左手捂头，面向右侧</div><div class="ps-item">**<span class="char-tag" style="color:#f39c12">[李霆]</span>**: 画面右侧，站立姿态，左手举起怀表，面向左侧</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#f39c12">[李霆]</span>在右侧站起身，左手亮出散发幽光的机械怀表。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧踉跄后退半步，左手痛苦地捂住绞痛头部。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#f39c12">[李霆]</span>说：<span class="dialogue">“你的回溯是好功能，可惜我是超级管理员。”</span></div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧擦鲜血，扯起一抹充满黑色幽默的疯狂笑容。</div>
+
+  </div>
+  <div class="camera-line">🎥 近景，侧面角度，缓慢平移。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 9</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [顶层办公室-夜] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#f39c12">[李霆]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: [Maintains state] 画面左侧，站立挺直，右手举手机，面向右侧</div><div class="ps-item">**<span class="char-tag" style="color:#f39c12">[李霆]</span>**: [Maintains state] 画面右侧，站立前倾，双臂微微张开，面向左侧</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧掏出手机，拇指悬停在屏幕红色按钮上。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#f39c12">[李霆]</span>在右侧傲慢表情凝固，双眼死死盯向那部手机。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>说：<span class="dialogue">“我关了机房液冷并使CPU超载，整栋楼马上起火爆炸。”</span></div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#f39c12">[李霆]</span>惊慌失措伸出右手大喊：<span class="dialogue">“你这个疯子！立刻停下！”</span></div>
+
+  </div>
+  <div class="camera-line">🎥 特写，低角度仰拍，快速推镜头。</div>
+</div>
+
+<div class="segment-card">
+  <div class="segment-header">
+    <span class="segment-num">Segment 10</span>
+    <span class="segment-dur">≤15s</span>
+  </div>
+  <div class="segment-meta">📍 [顶层办公室-夜] &nbsp;|&nbsp; 👥 <span class="char-tag" style="color:#e74c3c">[陈默]</span>, <span class="char-tag" style="color:#f39c12">[李霆]</span></div>
+  <details class="physical-state">
+<summary>📐 Physical State</summary>
+<div class="ps-item">**<span class="char-tag" style="color:#e74c3c">[陈默]</span>**: [Maintains state] 画面左侧，站立姿态，右手按下大拇指，闭眼面向右侧</div><div class="ps-item">**<span class="char-tag" style="color:#f39c12">[李霆]</span>**: [Maintains state] 画面右侧，猛扑姿态，双手向前伸出，面向左侧</div>
+</details>
+  <div class="parts-container">
+    <div class="part-line"><span class="part-num">P1</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>在左侧决绝按下红按钮，闭上双眼迎接冲击波。</div>
+<div class="part-line"><span class="part-num">P2</span><span class="char-tag" style="color:#f39c12">[李霆]</span>在右侧面容扭曲扑向前方，双手疯狂挥舞试图阻止。</div>
+<div class="part-line"><span class="part-num">P3</span><span class="char-tag" style="color:#e74c3c">[陈默]</span>的内心独白，低声说：<span class="dialogue">“系统崩溃，迎接真重启吧。”</span></div>
+<div class="part-line"><span class="part-num">P4</span><span class="char-tag" style="color:#f39c12">[李霆]</span>在右侧被巨大火光吞噬，整个办公室熄灭陷入黑暗。</div>
+
+  </div>
+  <div class="camera-line">🎥 全景，高角度俯拍，固定机位，正常速度。</div>
+</div>
+
+
+</div>
+
+<script>
+// Auto-open first segment's physical state on load (optional interactivity)
+document.addEventListener('DOMContentLoaded', function() {
+  // Smooth scroll spy - highlight current segment
+  const cards = document.querySelectorAll('.segment-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.borderColor = 'rgba(88,166,255,0.5)';
+      } else {
+        e.target.style.borderColor = '';
+      }
+    });
+  }, { threshold: 0.3 });
+  cards.forEach(c => observer.observe(c));
+});
+</script>
+</body>
+</html>
